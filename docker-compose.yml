@@ -1,0 +1,30 @@
+services:
+  mcp-server:
+    image: ${DOCKER_IMAGE}
+    container_name: devops-mcp
+    restart: unless-stopped
+    environment:
+      TZ: ${TZ:-UTC}
+      MCP_HOST: 0.0.0.0
+      MCP_PORT: 8000
+      MCP_API_KEY: ${MCP_API_KEY}
+      CONTENT_DIR: ${CONTENT_DIR}
+      log_level: ${LOG_LEVEL}
+      log_format: ${LOG_FORMAT}
+      LOG_FILE_ENABLED: ${LOG_FILE_ENABLED}
+      LOG_FILE_PATH: ${LOG_FILE_PATH}
+      LOG_FILE_MAX_BYTES: ${LOG_FILE_MAX_BYTES}
+      LOG_FILE_BACKUP_COUNT: ${LOG_FILE_BACKUP_COUNT}
+
+    ports:
+      - "${MCP_PORT}:8000"
+    volumes:
+      # Mount content and logs directories as read-write (logs) and read-only (content) 
+      # - ./content:/app/content:ro
+      - ${HOST_LOG_DIR}:/app/logs
+    healthcheck:
+      test: ["CMD", "curl", "-fsS", "http://localhost:${MCP_PORT}/health"]
+      interval: 30s
+      timeout: 5s
+      start_period: 15s
+      retries: 3
